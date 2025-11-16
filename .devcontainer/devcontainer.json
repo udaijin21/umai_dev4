@@ -1,0 +1,32 @@
+{
+	"name": "Docker in Docker",
+	"dockerFile": "Dockerfile",
+	"runArgs": ["--init", "--privileged"],
+	"mounts": ["source=dind-var-lib-docker,target=/var/lib/docker,type=volume"],
+	"overrideCommand": false,
+
+	// Configure tool-specific properties.
+	"customizations": {
+		// Configure properties specific to VS Code.
+		"vscode": {
+			// Add the IDs of extensions you want installed when the container is created.
+			"extensions": [
+				"ms-azuretools.vscode-docker"
+			]
+		}
+	},
+	
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	"forwardPorts": [5432],
+
+	// Run initialization and start PostgreSQL after the container is created and on each start.
+	"postCreateCommand": "/bin/bash -lc 'chmod +x .devcontainer/scripts/start-postgres.sh && nohup bash .devcontainer/scripts/start-postgres.sh > /tmp/start-postgres.log 2>&1 & echo started > /tmp/start-postgres.pid'",
+	"postStartCommand": "/bin/bash -lc 'chmod +x .devcontainer/scripts/start-postgres.sh && nohup bash .devcontainer/scripts/start-postgres.sh > /tmp/start-postgres.log 2>&1 & echo started > /tmp/start-postgres.pid'",
+
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// "postCreateCommand": "docker --version",
+
+	// For postCreate commands we need root to perform init/start of PostgreSQL without sudo prompts.
+	// You can change this back to "vscode" after the container is created if you prefer.
+	"remoteUser": "root"
+}
